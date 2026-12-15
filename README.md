@@ -2,24 +2,38 @@
 
 Onti 是一个帮助项目整理文档、追溯决策和改善交接的 Agent Skill。它从一次具体任务出发，沿用项目已有的指引和检查，帮接手人找到当前有效的约定、关键取舍的理由和验证办法。
 
-## 快速开始
+## 一条命令全局安装
 
-将整个 [`skills/onti/`](skills/onti/) 目录复制到目标项目的 Skill 目录，保留其中的 `references/` 和 `assets/`。
-
-以 [Codex](https://developers.openai.com/codex/skills/) 为例，在本仓库根目录运行以下命令，将第一行的路径换成目标项目的实际路径。目标位置已有同名 Skill 时，命令会停止，方便先核对本地修改。
+如果你的 [GitHub CLI](https://cli.github.com/) 支持 [`gh skill install`](https://cli.github.com/manual/gh_skill_install)，在任意目录运行下面的命令即可。只安装了 Git 的用户可以[直接链接源码](#用-git-安装或参与开发)。
 
 ```sh
-project="/path/to/your/project"
-test -d "$project" &&
-  mkdir -p "$project/.agents/skills" &&
-  test ! -e "$project/.agents/skills/onti" &&
-  test ! -L "$project/.agents/skills/onti" &&
-  cp -R skills/onti "$project/.agents/skills/onti"
+gh skill install ningyf/onti onti --agent codex --scope user
 ```
 
-在目标项目中打开新会话，直接描述任务，也可以用 `$onti` 指定。比如先试一次只读检查。
+Onti 会安装到 `~/.agents/skills/onti`。[Codex 用户级安装](https://developers.openai.com/codex/skills/#where-to-save-skills)对当前用户的所有项目生效，无需改动项目仓库。各项目的规则和决策仍留在项目里。
+
+在任意项目里新开 Codex 会话，输入 `$onti` 试一次只读检查。日常使用时也可以直接描述任务，由 Codex 按需选择 Skill。
 
 > $onti 上次改了需求，却漏改了验收清单。请沿着当时的决定查一遍，告诉我哪里容易漏、现有检查能不能发现。先别改文件。
+
+如果找不到 Onti，用 `gh skill list --agent codex --scope user` 检查安装结果，必要时重启 Codex。以后可用 GitHub CLI [检查并更新](https://cli.github.com/manual/gh_skill_update)这个用户目录里的 Onti。
+
+```sh
+gh skill update onti --dir "$HOME/.agents/skills"
+```
+
+### 用 Git 安装或参与开发
+
+macOS 和 Linux 用户也可以直接链接源码，无需 GitHub CLI。两种安装方式任选一种。已有源码时，在仓库根目录执行 `sh install.sh` 即可。首次下载并安装可用下面这一行。
+
+```sh
+git clone https://github.com/ningyf/onti.git "$HOME/.local/share/onti" && sh "$HOME/.local/share/onti/install.sh"
+```
+
+[`install.sh`](install.sh) 会将本地的 [`skills/onti/`](skills/onti/) 软链接到同一个用户目录。再次运行脚本会保留已有链接，遇到其他同名文件、目录或链接时会停止。
+
+- **更新**　保留源码目录，在该仓库运行 `git pull --ff-only`。
+- **取消链接**　确认链接指向此仓库后，运行 `unlink "$HOME/.agents/skills/onti"`。源码会保留。
 
 ## 什么时候用
 
@@ -37,4 +51,4 @@ test -d "$project" &&
 
 [SKILL.md](skills/onti/SKILL.md) 是入口。[专项指引](skills/onti/references/) 按任务选读，[文档示例](skills/onti/assets/templates/) 可按需取用。
 
-从真实的交接问题中提炼可复用的做法。项目特有的规则和工具操作留在各自项目里。修改后，把整个目录复制到一个干净项目，用原来的漏改场景和一个有效例外复查，确认新会话能发现问题，也能保留例外。
+从真实的交接问题中提炼可复用的做法。项目特有的规则和工具操作留在各自项目里。修改后，在没有项目级 Onti 副本的项目中新开会话，用原来的漏改场景和一个有效例外复查，确认全局安装的版本能发现问题，也能保留例外。
